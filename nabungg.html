@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelacak Keuangan Aura dan Alan</title>
+    <!-- Google Fonts: Poppins untuk desain minimalis -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #E3F2FD; /* Biru pastel background */
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(66, 165, 245, 0.1); /* Shadow biru pastel ringan */
+        }
+        h1 {
+            text-align: center;
+            color: #42A5F5; /* Biru pastel accent */
+            font-weight: 500;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #F5FBFF; /* Biru sangat pastel */
+            border-radius: 8px;
+            border: 1px solid #BBDEFB;
+        }
+        .summary-item {
+            text-align: center;
+            flex: 1;
+        }
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+            margin-bottom: 5px;
+        }
+        .summary-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        .saldo {
+            color: #42A5F5; /* Biru untuk saldo positif */
+        }
+        .saldo.negatif {
+            color: #EF5350; /* Merah jika negatif */
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #BBDEFB; /* Border biru pastel */
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #42A5F5; /* Focus biru accent */
+            outline: none;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        button {
+            background: linear-gradient(135deg, #BBDEFB 0%, #90CAF9 100%); /* Gradient biru pastel */
+            color: #1976D2;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #90CAF9 0%, #64B5F6 100%);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(66, 165, 245, 0.05);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #E3F2FD; /* Garis biru pastel */
+        }
+        th {
+            background: #F5FBFF; /* Header biru pastel */
+            font-weight: 500;
+            color: #42A5F5;
+            font-size: 14px;
+        }
+        .pemasukan {
+            color: #4CAF50; /* Hijau untuk pemasukan */
+            font-weight: 500;
+        }
+        .pengeluaran {
+            color: #EF5350; /* Merah untuk pengeluaran */
+            font-weight: 500;
+        }
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+            }
+            .summary {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pelacak Keuangan Aura dan Alan</h1>
+
+        <!-- Summary: Total Pemasukan, Pengeluaran, Saldo -->
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-label">Total Pemasukan</div>
+                <div class="summary-value" id="totalPemasukan">Rp 0</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Total Pengeluaran</div>
+                <div class="summary-value" id="totalPengeluaran">Rp 0</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Saldo Terakhir</div>
+                <div class="summary-value saldo" id="saldo">Rp 0</div>
+            </div>
+        </div>
+
+        <!-- Form Input Transaksi -->
+        <form id="formTransaksi">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nama">Nama</label>
+                    <select id="nama" required>
+                        <option value="">Pilih...</option>
+                        <option value="Aura">Aura</option>
+                        <option value="Alan">Alan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tipe">Tipe Transaksi</label>
+                    <select id="tipe" required>
+                        <option value="">Pilih...</option>
+                        <option value="pemasukan">Pemasukan</option>
+                        <option value="pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tanggal">Tanggal</label>
+                    <input type="date" id="tanggal" required>
+                </div>
+                <div class="form-group">
+                    <label for="jumlah">Jumlah (Rp)</label>
+                    <input type="number" id="jumlah" min="0" step="1000" placeholder="0" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="deskripsi">Deskripsi</label>
+                <textarea id="deskripsi" placeholder="Catatan tambahan (opsional, misalnya: Gaji, Makan, dll.)"></textarea>
+            </div>
+            <button type="submit">Tambah Transaksi Baru</button>
+        </form>
+
+        <!-- Tabel Riwayat Transaksi -->
+        <table id="tabelTransaksi">
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Tanggal</th>
+                    <th>Deskripsi</th>
+                    <th>Jumlah (Rp)</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyTransaksi"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Load data dari localStorage
+        let transaksi = JSON.parse(localStorage.getItem('transaksiKeuangan')) || [];
+
+        // Set tanggal default ke hari ini
+        document.getElementById('tanggal').valueAsDate = new Date();
+
+        // Fungsi format Rupiah
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(angka);
+        }
+
+        // Fungsi render summary
+        function renderSummary() {
+            let totalPemasukan = 0;
+            let totalPengeluaran = 0;
+
+            transaksi.forEach(item => {
+                if (item.tipe === 'pemasukan') {
+                    totalPemasukan += parseInt(item.jumlah);
+                } else {
+                    totalPengeluaran += parseInt(item.jumlah);
+                }
+            });
+
+            const saldo = totalPemasukan - totalPengeluaran;
+
+            document.getElementById('totalPemasukan').textContent = formatRupiah(totalPemasukan);
+            document.getElementById('totalPengeluaran').textContent = formatRupiah(totalPengeluaran);
+            const saldoElement = document.getElementById('saldo');
+            saldoElement.textContent = formatRupiah(saldo);
+            saldoElement.classList.toggle('negatif', saldo < 0);
+        }
+
+        // Fungsi render tabel
+        function renderTabel() {
+            const tbody = document.getElementById('tbodyTransaksi');
+            tbody.innerHTML = '';
+
+            transaksi.forEach(item => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${item.nama}</td>
+                    <td>${item.tanggal}</td>
+                    <td>${item.deskripsi || '-'}</td>
+                    <td class="${item.tipe}">${formatRupiah(item.jumlah)}</td>
+                `;
+            });
+        }
+
+        // Event listener untuk form
+        document.getElementById('formTransaksi').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nama = document.getElementById('nama').value;
+            const tipe = document.getElementById('tipe').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const deskripsi = document.getElementById('deskripsi').value.trim();
+            const jumlah = parseInt(document.getElementById('jumlah').value);
+
+            if (nama && tipe && tanggal && jumlah > 0) {
+                transaksi.push({ nama, tipe, tanggal, deskripsi, jumlah });
+                localStorage.setItem('transaksiKeuangan', JSON.stringify(transaksi));
+                renderSummary();
+                renderTabel();
+                this.reset();
+                document.getElementById('tanggal').valueAsDate = new Date(); // Reset tanggal ke hari ini
+                alert('Transaksi berhasil ditambahkan!');
+            } else {
+                alert('Mohon isi semua field yang wajib!');
+            }
+        });
+
+        // Render awal
+        renderSummary();
+        renderTabel();
+    </script>
+</body>
+</html>
